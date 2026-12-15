@@ -20,8 +20,21 @@ function findById(id) {
   return db.oneOrNone('SELECT * FROM inventory WHERE id = $1', [id]);
 }
 
+// COALESCE: поле, якого немає в запиті (NULL), зберігає попереднє значення
+function update(id, { name, description }) {
+  return db.oneOrNone(
+    `UPDATE inventory
+     SET inventory_name = COALESCE($2, inventory_name),
+         description = COALESCE($3, description),
+         updated_at = now()
+     WHERE id = $1 RETURNING *`,
+    [id, name, description],
+  );
+}
+
 module.exports = {
   insert,
   list,
   findById,
+  update,
 };
