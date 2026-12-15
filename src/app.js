@@ -3,6 +3,7 @@
 const express = require('express');
 const formsRouter = require('./routes/forms');
 const inventoryRouter = require('./routes/inventory');
+const docsRouter = require('./routes/docs');
 const { notFoundHandler, errorHandler } = require('./lib/errors');
 
 const app = express();
@@ -25,6 +26,7 @@ app.use((req, res, next) => {
 // із файлом, express.json — для JSON
 app.use(formsRouter);
 app.use('/inventory', inventoryRouter);
+app.use('/docs', docsRouter);
 
 // 3. Нічого не підійшло — 404; останнім — обробник помилок
 app.use(notFoundHandler);

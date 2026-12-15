@@ -55,6 +55,7 @@ services:
       # Код із диска (bind mount): зміни видно в контейнері без перезбирання
       - ./src:/app/src:ro
       - ./public:/app/public:ro
+      - ./openapi.yaml:/app/openapi.yaml:ro
       - ./nodemon.json:/app/nodemon.json:ro
       # Іменований том із фото: переживає docker compose down
       - photos:/data
