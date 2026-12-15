@@ -32,9 +32,29 @@ function update(id, { name, description }) {
   );
 }
 
+// Повертає оновлений рядок та ім'я попереднього файлу або null, якщо речі немає.
+// FOR UPDATE: дві одночасні заміни виконаються по черзі, і жоден старий
+// файл не залишиться на диску
+function setPhoto(id, photo) {
+  return db.tx(async (t) => {
+    const old = await t.oneOrNone(
+      'SELECT photo_file FROM inventory WHERE id = $1 FOR UPDATE',
+      [id],
+    );
+    if (!old) return null;
+    const row = await t.one(
+      `UPDATE inventory SET photo_file = $2, photo_type = $3, updated_at = now()
+       WHERE id = $1 RETURNING *`,
+      [id, photo.file, photo.type],
+    );
+    return { row, oldFile: old.photo_file };
+  });
+}
+
 module.exports = {
   insert,
   list,
   findById,
   update,
+  setPhoto,
 };
