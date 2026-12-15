@@ -2,6 +2,7 @@
 // Порядок реєстрації важливий: Express перевіряє їх згори вниз.
 const express = require('express');
 const formsRouter = require('./routes/forms');
+const inventoryRouter = require('./routes/inventory');
 const { notFoundHandler, errorHandler } = require('./lib/errors');
 
 const app = express();
@@ -23,6 +24,7 @@ app.use((req, res, next) => {
 // 2. Маршрути. Тіло запиту розбирають самі маршрути: multer — для форм
 // із файлом, express.json — для JSON
 app.use(formsRouter);
+app.use('/inventory', inventoryRouter);
 
 // 3. Нічого не підійшло — 404; останнім — обробник помилок
 app.use(notFoundHandler);

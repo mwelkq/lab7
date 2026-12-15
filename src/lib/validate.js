@@ -4,6 +4,16 @@ const { badRequest } = require('./errors');
 
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 1000;
+const MAX_ID = 2147483647; // найбільше значення INTEGER у PostgreSQL
+
+function parseId(raw) {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  const id = Number(value);
+  if (!/^\d+$/.test(value) || id < 1 || id > MAX_ID) {
+    throw badRequest(`Ідентифікатор має бути цілим числом від 1 до ${MAX_ID}`);
+  }
+  return id;
+}
 
 function checkText(value, field, maxLength) {
   if (typeof value !== 'string') throw badRequest(`Поле "${field}" має бути рядком`);
@@ -39,4 +49,4 @@ function parseItemFields(body) {
   return fields;
 }
 
-module.exports = { parseItemFields };
+module.exports = { parseId, parseItemFields };

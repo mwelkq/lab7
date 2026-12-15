@@ -11,6 +11,17 @@ function insert({ name, description = '', photo }) {
   );
 }
 
+function list() {
+  return db.any('SELECT * FROM inventory ORDER BY id');
+}
+
+// Рядок або null, якщо такої речі немає
+function findById(id) {
+  return db.oneOrNone('SELECT * FROM inventory WHERE id = $1', [id]);
+}
+
 module.exports = {
   insert,
+  list,
+  findById,
 };
