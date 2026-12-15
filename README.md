@@ -24,6 +24,21 @@ docker compose up --build
 Пароль бази задається під час першого запуску. Якщо змінити `DB_PASSWORD` пізніше,
 базу треба створити заново (`docker compose down --volumes`).
 
+Після запуску:
+
+| Адреса | Що там |
+|---|---|
+| http://localhost:3000/RegisterForm.html | форма реєстрації |
+| http://localhost:3000/SearchForm.html | форма пошуку |
+| http://localhost:3000/docs/ | Swagger UI |
+| http://localhost:3000/inventory | перелік речей (JSON) |
+
+Програма приймає три обов'язкові аргументи; у Docker їх передає `compose.yaml` зі змінних `.env`:
+
+```
+node src/server.js --host <адреса> --port <порт> --photos <директорія>
+```
+
 ## API
 
 ### Ресурси
@@ -87,3 +102,62 @@ docker compose up --build
 | `413` | `PAYLOAD_TOO_LARGE` | фото понад 5 МБ або JSON понад 10 КБ |
 | `415` | `UNSUPPORTED_MEDIA_TYPE` | не той `Content-Type` тіла або файл не є JPEG, PNG, GIF чи WebP |
 | `500` | `INTERNAL_ERROR` | непередбачена помилка: недоступна база, немає файлу фото на диску |
+
+## Розробка і відлагодження
+
+* **Автоматичний перезапуск.** Директорії `src` і `public` та `openapi.yaml` підключено до контейнера
+  з диска, тож після збереження файлу nodemon сам перезапускає сервер. Після зміни `package.json`
+  потрібен `docker compose up --build`.
+* **Відлагодження.** Інспектор Node.js доступний на `localhost:9229`: відкрийте
+  `chrome://inspect`, під «Remote Target» натисніть **inspect** і поставте точку зупинки
+  у вкладці Sources.
+* **Журнал:** `docker compose logs -f app`.
+* **Перевірка специфікації:** `npm run lint:api`.
+
+## Тестування в Postman
+
+Імпортуйте [`collection.json`](collection.json). Файли для завантаження лежать у `samples/`:
+у налаштуваннях Postman (Settings → General → Working directory) вкажіть корінь репозиторію.
+Адреса сервера задана один раз — у змінній колекції `baseUrl`.
+
+Теки 1–8 запускайте по черзі. Тека 9 перевіряє код `500`: перед нею виконайте
+`docker compose stop db`, після неї — `docker compose start db`.
+
+Те саме з командного рядка:
+
+```bash
+npx newman run collection.json --working-dir .
+```
+
+(без зупиненої бази запити теки 9 очікувано не пройдуть).
+
+## Структура проєкту
+
+```
+lab7/
+├── compose.yaml          # сервіси app і db, томи pgdata і photos
+├── Dockerfile            # образ сервера: цілі development і production
+├── nodemon.json          # за чим стежить nodemon
+├── .env.sample           # шаблон змінних оточення (.env не комітиться)
+├── openapi.yaml          # специфікація для Swagger UI
+├── collection.json       # колекція Postman
+├── db/init.sql           # створення таблиці inventory
+├── public/               # HTML-форми
+├── samples/              # файли для тестування завантаження
+└── src/
+    ├── server.js         # точка входу, запуск HTTP-сервера
+    ├── config.js         # аргументи командного рядка і змінні оточення
+    ├── app.js            # middleware і порядок маршрутів
+    ├── db.js             # підключення pg-promise
+    ├── repository.js     # SQL-запити до таблиці inventory
+    ├── routes/
+    │   ├── forms.js      # форми, /register, /search
+    │   ├── inventory.js  # /inventory...
+    │   └── docs.js       # Swagger UI
+    └── lib/
+        ├── errors.js     # формат помилок, 405 і обробник помилок
+        ├── validate.js   # перевірка вхідних даних
+        ├── photos.js     # приймання, перевірка і збереження файлів
+        ├── item.js       # рядок бази -> JSON
+        └── views.js      # HTML-сторінки з результатом
+```
