@@ -45,9 +45,9 @@ function toApiError(err) {
   }
   if (err.status === 413) return payloadTooLarge('Тіло запиту завелике');
   if (err.status === 415) return unsupportedType('Кодування тіла запиту не підтримується');
-  if (err.status >= 400 && err.status < 500) return badRequest('Некоректний запит');
+  if (err.status === 400) return badRequest('Некоректний запит');
 
-  // Усе інше — непередбачена помилка (наприклад, база недоступна).
+  // Усе інше — непередбачена помилка: недоступна база, немає файлу на диску.
   // Подробиці пишемо в лог, але не віддаємо клієнту
   console.error(err);
   return new ApiError(500, 'INTERNAL_ERROR', 'Внутрішня помилка сервера');
