@@ -62,7 +62,8 @@ function errorHandler(err, req, res, next) {
   const { status, code, message } = toApiError(err);
   res.status(status);
   if (res.locals.html) return res.send(messagePage('Помилка', message));
-  res.json({ error: code, message });
+  // type: маршрут фото міг уже встановити Content-Type: image/*
+  res.type('json').json({ error: code, message });
 }
 
 module.exports = {
