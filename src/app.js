@@ -1,12 +1,15 @@
 // Налаштування застосунку Express: middleware і маршрути.
 // Порядок реєстрації важливий: Express перевіряє їх згори вниз.
 const express = require('express');
+const { notFoundHandler, errorHandler } = require('./lib/errors');
 
 const app = express();
 
 app.disable('x-powered-by');
+// ETag потрібен лише для фото (його додає sendFile), для JSON він зайвий
+app.set('etag', false);
 
-// Журнал запитів. Рядок пишеться після завершення відповіді,
+// 1. Журнал запитів. Рядок пишеться після завершення відповіді,
 // коли відомі код стану і час
 app.use((req, res, next) => {
   const start = Date.now();
@@ -15,5 +18,12 @@ app.use((req, res, next) => {
   });
   next();
 });
+
+// 2. Маршрути. Тіло запиту розбирають самі маршрути: multer — для форм
+// із файлом, express.json — для JSON
+
+// 3. Нічого не підійшло — 404; останнім — обробник помилок
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
