@@ -1,0 +1,27 @@
+{
+  "name": "lab7",
+  "version": "1.0.0",
+  "description": "Сервіс інвентаризації на Express.js 5 + PostgreSQL (лабораторна робота 7)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "lint:api": "npx @redocly/cli lint openapi.yaml"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mwelkq/lab7.git"
+  },
+  "keywords": [
+    "express",
+    "inventory",
+    "openapi",
+    "postgresql"
+  ],
+  "author": "Марта Руминська",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  }
+}
