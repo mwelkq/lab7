@@ -1,5 +1,6 @@
 // Помилки API та middleware, що перетворює їх на відповідь
 // єдиного формату { error, message }.
+const { messagePage } = require('./views');
 
 class ApiError extends Error {
   constructor(status, code, message) {
@@ -60,6 +61,7 @@ function errorHandler(err, req, res, next) {
 
   const { status, code, message } = toApiError(err);
   res.status(status);
+  if (res.locals.html) return res.send(messagePage('Помилка', message));
   res.json({ error: code, message });
 }
 
