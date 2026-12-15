@@ -51,10 +51,16 @@ function setPhoto(id, photo) {
   });
 }
 
+// Видалений рядок (з нього потрібне ім'я файлу фото) або null
+function remove(id) {
+  return db.oneOrNone('DELETE FROM inventory WHERE id = $1 RETURNING *', [id]);
+}
+
 module.exports = {
   insert,
   list,
   findById,
   update,
   setPhoto,
+  remove,
 };

@@ -50,6 +50,16 @@ async function updateItem(req, res) {
   res.json(toItem(req, row));
 }
 
+// DELETE /inventory/:id — видалення речі разом із файлом фото
+async function deleteItem(req, res) {
+  const id = parseId(req.params.id);
+  const row = await repo.remove(id);
+  if (!row) throw itemNotFound(id);
+
+  await removePhoto(row.photo_file);
+  res.status(204).end();
+}
+
 // GET /inventory/:id/photo — саме зображення
 async function getPhoto(req, res) {
   const id = parseId(req.params.id);
@@ -101,6 +111,7 @@ router.route('/')
 router.route('/:id')
   .get(getItem)
   .patch(requireJson, express.json({ limit: '10kb' }), updateItem)
+  .delete(deleteItem)
   .all(methodNotAllowed);
 
 router.route('/:id/photo')
