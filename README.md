@@ -131,6 +131,17 @@ npx newman run collection.json --working-dir .
 
 (без зупиненої бази запити теки 9 очікувано не пройдуть).
 
+### Джерела зображень
+
+Фото в `samples/` узято з Wikimedia Commons, зменшено й збережено в потрібному форматі:
+
+* `laptop.jpg` — [Lenovo ThinkPad T410](https://commons.wikimedia.org/wiki/File:Lenovo_ThinkPad_T410_laptop_with_Intel_Core_i5C,_c._2011.jpg),
+  Pittigrilli, CC0 (також обрізано);
+* `laptop-new.png` — [Lenovo ThinkPad T490](https://commons.wikimedia.org/wiki/File:Lenovo_ThinkPad_T490.jpg),
+  P2u111, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+* `projector.webp` — [Epson EX3280 Projector](https://commons.wikimedia.org/wiki/File:Epson_EX3280_Projector.jpg),
+  TaurusEmerald, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Структура проєкту
 
 ```
