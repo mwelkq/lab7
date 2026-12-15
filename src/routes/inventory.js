@@ -76,6 +76,8 @@ async function getPhoto(req, res) {
     // Адреса фото не змінюється після заміни, тому браузер має щоразу
     // перепитувати (If-None-Match -> 304, якщо файл той самий)
     'Cache-Control': 'no-cache',
+    // Кожен файл має унікальне ім'я, тож воно і є міткою версії
+    ETag: `"${row.photo_file}"`,
   });
   res.sendFile(row.photo_file, { root: config.photosDir, acceptRanges: false, cacheControl: false });
 }

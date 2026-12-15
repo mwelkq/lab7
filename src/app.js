@@ -9,7 +9,7 @@ const { notFoundHandler, errorHandler } = require('./lib/errors');
 const app = express();
 
 app.disable('x-powered-by');
-// ETag потрібен лише для фото (його додає sendFile), для JSON він зайвий
+// Автоматичний ETag вимкнено: JSON не кешуємо, а для фото мітку задає маршрут
 app.set('etag', false);
 
 // 1. Журнал запитів. Рядок пишеться після завершення відповіді,
