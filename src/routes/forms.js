@@ -4,9 +4,9 @@ const { Router } = require('express');
 const repo = require('../repository');
 const { toItem } = require('../lib/item');
 const { itemPage } = require('../lib/views');
-const { parseItemFields } = require('../lib/validate');
+const { parseId, parseItemFields } = require('../lib/validate');
 const { receiveForm, savePhoto, removePhoto } = require('../lib/photos');
-const { badRequest, methodNotAllowed } = require('../lib/errors');
+const { badRequest, itemNotFound, methodNotAllowed } = require('../lib/errors');
 
 const router = Router();
 const publicDir = path.join(__dirname, '..', '..', 'public');
@@ -48,8 +48,29 @@ async function register(req, res) {
   sendItem(res, 'Річ зареєстровано', toItem(req, row));
 }
 
+// Вимкнений прапорець браузер не надсилає зовсім, увімкнений — як "on"
+function parseCheckbox(value) {
+  if (value === undefined) return false;
+  if (value === 'on') return true;
+  throw badRequest('Параметр "includePhoto" може мати лише значення "on"');
+}
+
+// GET /search?id=1&includePhoto=on — пошук за ідентифікатором
+async function search(req, res) {
+  const id = parseId(req.query.id);
+  const includePhoto = parseCheckbox(req.query.includePhoto);
+
+  const row = await repo.findById(id);
+  if (!row) throw itemNotFound(id);
+
+  const item = toItem(req, row);
+  if (!includePhoto) delete item.photo_url;
+  sendItem(res, 'Результат пошуку', item);
+}
+
 router.route('/RegisterForm.html').get(sendForm('RegisterForm.html')).all(methodNotAllowed);
 router.route('/SearchForm.html').get(sendForm('SearchForm.html')).all(methodNotAllowed);
 router.route('/register').post(chooseFormat, receiveForm, register).all(methodNotAllowed);
+router.route('/search').get(chooseFormat, search).all(methodNotAllowed);
 
 module.exports = router;
