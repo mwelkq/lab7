@@ -41,8 +41,8 @@ docker compose up --build
 
 | Операція | Метод і шлях | Вхідні дані | Успіх | Помилки |
 |---|---|---|---|---|
-| Форма реєстрації | `GET /RegisterForm.html` | — | `200` `text/html` | `500` |
-| Форма пошуку | `GET /SearchForm.html` | — | `200` `text/html` | `500` |
+| Форма реєстрації | `GET /RegisterForm.html` | — | `200` `text/html` | — |
+| Форма пошуку | `GET /SearchForm.html` | — | `200` `text/html` | — |
 | Зареєструвати річ | `POST /register` | `multipart/form-data`: `inventory_name` (обов'язково), `description`, `photo` (файл) | `201` Item, заголовок `Location: /inventory/{id}` | `400`, `413`, `415`, `500` |
 | Знайти річ | `GET /search` | рядок запиту: `id` (обов'язково), `includePhoto=on` (необов'язково) | `200` Item; `photo_url` є лише за ввімкненого прапорця | `400`, `404`, `500` |
 | Перелік речей | `GET /inventory` | — | `200` масив Item | `500` |
@@ -55,6 +55,7 @@ docker compose up --build
 
 Для всіх цих шляхів непідтримуваний метод дає `405` із заголовком `Allow`
 (наприклад, `DELETE /inventory`). Невідомий шлях — `404`.
+Непередбачена помилка сервера на будь-якому шляху — `500`.
 Де є `GET`, там працює і `HEAD` (та сама відповідь без тіла).
 
 `POST /register` і `GET /search` відповідають JSON або HTML-сторінкою залежно від заголовка
@@ -85,4 +86,4 @@ docker compose up --build
 | `405` | `METHOD_NOT_ALLOWED` | метод не підтримується для цього шляху |
 | `413` | `PAYLOAD_TOO_LARGE` | фото понад 5 МБ або JSON понад 10 КБ |
 | `415` | `UNSUPPORTED_MEDIA_TYPE` | не той `Content-Type` тіла або файл не є JPEG, PNG, GIF чи WebP |
-| `500` | `INTERNAL_ERROR` | непередбачена помилка, наприклад недоступна база |
+| `500` | `INTERNAL_ERROR` | непередбачена помилка: недоступна база, немає файлу фото на диску |

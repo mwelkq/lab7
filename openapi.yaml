@@ -13,6 +13,8 @@ info:
     із заголовком `Allow` і тілом `Error` з кодом `METHOD_NOT_ALLOWED`. Це не окрема
     операція, тому в `paths` вона не описується. Де є `GET`, працює і `HEAD`.
 
+    **Непередбачена помилка** на будь-якому шляху дає `500` з кодом `INTERNAL_ERROR`.
+
     **HTML чи JSON.** `POST /register` і `GET /search` відповідають HTML-сторінкою, якщо
     заголовок `Accept` надає перевагу `text/html` (так робить браузер), інакше — JSON.
 
@@ -47,8 +49,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/HtmlForm'
-        '500':
-          $ref: '#/components/responses/InternalError'
 
   /SearchForm.html:
     get:
@@ -58,8 +58,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/HtmlForm'
-        '500':
-          $ref: '#/components/responses/InternalError'
 
   /register:
     post:
@@ -485,7 +483,7 @@ components:
             error: UNSUPPORTED_MEDIA_TYPE
             message: Фото має бути у форматі JPEG, PNG, GIF або WebP
     InternalError:
-      description: Непередбачена помилка сервера (наприклад, недоступна база даних)
+      description: Непередбачена помилка сервера (недоступна база даних, немає файлу фото на диску)
       content:
         application/json:
           schema:
