@@ -1,0 +1,6 @@
+{
+  "watch": ["src", "public", "openapi.yaml"],
+  "ext": "js,json,html,yaml",
+  "legacyWatch": true,
+  "pollingInterval": 1000
+}

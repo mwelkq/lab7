@@ -1,0 +1,67 @@
+# Запуск: docker compose up --build
+# Перед запуском скопіюйте .env.sample у .env і задайте пароль
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Образ postgres очікує змінні POSTGRES_*; значення Compose
+    # підставляє з файлу .env (одне місце для всіх налаштувань)
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+    volumes:
+      # Іменований том: дані переживають docker compose down
+      - pgdata:/var/lib/postgresql/data
+      # Скрипт ініціалізації (виконується лише на порожньому томі)
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # Порт відкритий лише для інших контейнерів мережі, не для хоста
+    expose:
+      - 5432
+    healthcheck:
+      # -h: під час ініціалізації postgres слухає лише сокет, тож перевірка
+      # через TCP вдається тільки після виконання init.sql
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: development
+    init: true
+    # Змінні DB_* читає src/config.js
+    env_file: ./.env
+    # Адреса, порт і директорія для фото — аргументи командного рядка.
+    # 0.0.0.0 в --inspect потрібен, щоб інспектор був доступний поза контейнером
+    command:
+      - npx
+      - nodemon
+      - --inspect=0.0.0.0:9229
+      - src/server.js
+      - --host
+      - ${SERVER_HOST}
+      - --port
+      - ${SERVER_PORT}
+      - --photos
+      - ${PHOTOS_DIR}
+    ports:
+      - ${SERVER_PORT}:${SERVER_PORT}
+      # Інспектор дає повний контроль над процесом — лише для цього комп'ютера
+      - 127.0.0.1:${INSPECT_PORT}:9229
+    volumes:
+      # Код із диска (bind mount): зміни видно в контейнері без перезбирання
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./nodemon.json:/app/nodemon.json:ro
+      # Іменований том із фото: переживає docker compose down
+      - photos:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  photos:
